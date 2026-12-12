@@ -1,4 +1,4 @@
-import { useRevealGroup } from "../hooks/useReveal";
+import { useScrollProgress } from "../hooks/useReveal";
 import "./Process.css";
 
 const steps = [
@@ -9,25 +9,44 @@ const steps = [
 ];
 
 export default function Process() {
-  const groupRef = useRevealGroup();
+  // Drives the track fill (--p) and lights each step as the line reaches it
+  const ref = useScrollProgress(
+    (p, el) => {
+      el.style.setProperty("--p", p.toFixed(4));
+      el.querySelectorAll(".step").forEach((s, i) => {
+        s.toggleAttribute("data-lit", p >= i / steps.length + 0.02 || p === 1);
+      });
+    },
+    { start: 0.75, end: 0.6 }
+  );
 
   return (
-    <section id="how" className="process">
-      <div className="process__header">
-        <div className="section-label">Our Process</div>
-        <h2 className="section-title">From Problem to Solution</h2>
-        <p className="section-sub">Simple, transparent, no surprises.</p>
-      </div>
+    <section id="how" className="process section" aria-labelledby="process-title">
+      <div className="container">
+        <header className="section-head">
+          <p className="eyebrow" data-reveal>
+            <span className="eyebrow__idx">04</span>Our process
+          </p>
+          <h2 id="process-title" className="h2" data-reveal style={{ "--d": 1 }}>
+            From problem to <span className="serif">solution.</span>
+          </h2>
+          <p className="lead" data-reveal style={{ "--d": 2 }}>
+            Simple, transparent, no surprises.
+          </p>
+        </header>
 
-      <div className="process__steps reveal-group" ref={groupRef}>
-        {steps.map((s, i) => (
-          <div key={s.num} className="process-step reveal">
-            <div className="process-step__connector" aria-hidden="true" />
-            <div className="process-step__num">{s.num}</div>
-            <h4 className="process-step__title">{s.title}</h4>
-            <p className="process-step__desc">{s.desc}</p>
-          </div>
-        ))}
+        <ol className="process__steps" ref={ref}>
+          {steps.map((s, i) => (
+            <li key={s.num} className="step" data-reveal style={{ "--d": i }}>
+              <span className="step__node" aria-hidden="true" />
+              <span className="step__num serif" aria-hidden="true">
+                {s.num}
+              </span>
+              <h3 className="step__title">{s.title}</h3>
+              <p className="step__desc">{s.desc}</p>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );

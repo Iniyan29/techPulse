@@ -1,4 +1,4 @@
-import { useRevealGroup } from "../hooks/useReveal";
+import { useRef, useState } from "react";
 import "./Testimonials.css";
 
 const testimonials = [
@@ -8,7 +8,7 @@ const testimonials = [
     name: "Rajesh Kumar",
     role: "Small Business Owner",
     initials: "RK",
-    color: "cyan",
+    topic: "Laptop repair",
   },
   {
     stars: 5,
@@ -16,7 +16,7 @@ const testimonials = [
     name: "Arjun",
     role: "Content Creator",
     initials: "AP",
-    color: "purple",
+    topic: "Custom PC build",
   },
   {
     stars: 5,
@@ -24,50 +24,132 @@ const testimonials = [
     name: "Sunita",
     role: "Chartered Accountant",
     initials: "SM",
-    color: "green",
+    topic: "Data recovery",
   },
 ];
 
-const colorMap = {
-  cyan: { bg: "rgba(0,229,255,0.1)", text: "#00e5ff" },
-  purple: { bg: "rgba(124,109,250,0.1)", text: "#7c6dfa" },
-  green: { bg: "rgba(74,222,128,0.1)", text: "#4ade80" },
-};
+function Stars({ n }) {
+  return (
+    <span className="quote__stars" role="img" aria-label={`${n} out of 5 stars`}>
+      {"★".repeat(n)}
+    </span>
+  );
+}
 
 export default function Testimonials() {
-  const groupRef = useRevealGroup();
+  const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const tabsRef = useRef([]);
+  const t = testimonials[active];
+
+  const go = (i, focus = false) => {
+    const next = (i + testimonials.length) % testimonials.length;
+    setActive(next);
+    if (focus) tabsRef.current[next]?.focus();
+  };
+
+  const onKeyDown = (e) => {
+    const keys = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+    if (e.key in keys) {
+      e.preventDefault();
+      go(active + keys[e.key], true);
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      go(0, true);
+    } else if (e.key === "End") {
+      e.preventDefault();
+      go(testimonials.length - 1, true);
+    }
+  };
 
   return (
-    <section id="testimonials" className="testimonials">
-      <div className="testimonials__header">
-        <div className="section-label">Reviews</div>
-        <h2 className="section-title">What Clients Say</h2>
-      </div>
+    <section
+      id="testimonials"
+      className={`testimonials section ${paused ? "is-paused" : ""}`}
+      aria-labelledby="testimonials-title"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setPaused(false)}
+    >
+      <div className="container testimonials__grid">
+        <div className="testimonials__side">
+          <p className="eyebrow" data-reveal>
+            <span className="eyebrow__idx">05</span>Reviews
+          </p>
+          <h2 id="testimonials-title" className="h2 testimonials__title" data-reveal style={{ "--d": 1 }}>
+            What clients <span className="serif">say.</span>
+          </h2>
 
-      <div className="testimonials__grid reveal-group" ref={groupRef}>
-        {testimonials.map((t) => {
-          const c = colorMap[t.color];
-          return (
-            <div key={t.name} className="testimonial-card reveal">
-              <div className="testimonial-card__stars">
-                {"★".repeat(t.stars)}
-              </div>
-              <p className="testimonial-card__text">"{t.text}"</p>
-              <div className="testimonial-card__author">
-                <div
-                  className="testimonial-card__avatar"
-                  style={{ background: c.bg, color: c.text }}
-                >
-                  {t.initials}
-                </div>
-                <div>
-                  <strong>{t.name}</strong>
-                  <span>{t.role}</span>
-                </div>
-              </div>
-            </div>
-          );
-        })}
+          <div className="testimonials__tabs" role="tablist" aria-label="Client reviews" data-reveal style={{ "--d": 2 }}>
+            {testimonials.map((item, i) => (
+              <button
+                key={item.name}
+                ref={(el) => (tabsRef.current[i] = el)}
+                role="tab"
+                id={`review-tab-${i}`}
+                aria-selected={i === active}
+                aria-controls="review-panel"
+                tabIndex={i === active ? 0 : -1}
+                className={`review-tab ${i === active ? "is-active" : ""}`}
+                onClick={() => go(i)}
+                onKeyDown={onKeyDown}
+              >
+                <span className="review-tab__avatar" aria-hidden="true">
+                  {item.initials}
+                </span>
+                <span className="review-tab__who">
+                  <strong>{item.name}</strong>
+                  <span>{item.role}</span>
+                </span>
+                <span className="review-tab__topic mono">{item.topic}</span>
+                {i === active && (
+                  <span
+                    className="review-tab__progress"
+                    aria-hidden="true"
+                    onAnimationEnd={() => go(active + 1)}
+                  />
+                )}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div
+          className="testimonials__stage"
+          id="review-panel"
+          role="tabpanel"
+          aria-labelledby={`review-tab-${active}`}
+          data-reveal
+          style={{ "--d": 1 }}
+        >
+          <span className="testimonials__mark serif" aria-hidden="true">
+            “
+          </span>
+          <figure className="quote" key={active}>
+            <Stars n={t.stars} />
+            <blockquote className="quote__text serif">
+              <p>{t.text}</p>
+            </blockquote>
+            <figcaption className="quote__cite">
+              <span className="quote__line" aria-hidden="true" />
+              <span>
+                {t.name}, <span className="quote__role">{t.role}</span>
+              </span>
+            </figcaption>
+          </figure>
+          <div className="testimonials__nav">
+            <span className="mono testimonials__count" aria-hidden="true">
+              0{active + 1} / 0{testimonials.length}
+            </span>
+            <button className="testimonials__arrow" onClick={() => go(active - 1)} aria-label="Previous review">
+              ←
+            </button>
+            <button className="testimonials__arrow" onClick={() => go(active + 1)} aria-label="Next review">
+              →
+            </button>
+          </div>
+        </div>
       </div>
     </section>
   );

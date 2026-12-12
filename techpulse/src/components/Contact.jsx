@@ -1,13 +1,7 @@
-import { useState } from "react";
-import { useReveal } from "../hooks/useReveal";
+import { forwardRef, useEffect, useRef, useState } from "react";
+import { BUSINESS, getOpenStatus } from "../lib/business";
+import { Arrow, Button } from "./ui";
 import "./Contact.css";
-
-const contactItems = [
-  { icon: "📍", label: "Store Address", value: "118/A, Balakrishnapuram Main Road,\nGummidipundi, Tamil Nadu 601201" },
-  { icon: "📞", label: "Phone / WhatsApp", value: "+91 97901 67110" },
-  { icon: "✉️", label: "Email", value: "support@techpulse.in" },
-  { icon: "🕘", label: "Working Hours", value: "Mon–Sat: 9:00 AM – 7:30 PM" },
-];
 
 const serviceOptions = [
   "Laptop / Desktop Repair",
@@ -21,13 +15,46 @@ const serviceOptions = [
   "Other",
 ];
 
+const EMPTY = { name: "", phone: "", email: "", service: "", message: "" };
+
+const Field = forwardRef(function Field({ label, name, as: Tag = "input", optional, ...props }, ref) {
+  return (
+    <div className="field">
+      <Tag ref={ref} id={`f-${name}`} name={name} placeholder=" " className="field__input" {...props} />
+      <label htmlFor={`f-${name}`} className="field__label">
+        {label}
+        {optional && <span className="field__opt"> (optional)</span>}
+      </label>
+    </div>
+  );
+});
+
 export default function Contact() {
-  const leftRef = useReveal();
-  const rightRef = useReveal({ rootMargin: "0px 0px -40px 0px" });
   const [sent, setSent] = useState(false);
-  const [form, setForm] = useState({ name: "", phone: "", email: "", service: "", message: "" });
+  const [form, setForm] = useState(EMPTY);
+  const [highlight, setHighlight] = useState(false);
+  const nameRef = useRef(null);
+  const status = getOpenStatus();
 
   const handleChange = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
+
+  // Pre-fill from "Book this service" / "Enquire" elsewhere on the page
+  useEffect(() => {
+    const onEnquire = (e) => {
+      const { service, message } = e.detail || {};
+      setSent(false);
+      setForm((f) => ({
+        ...f,
+        service: serviceOptions.includes(service) ? service : f.service,
+        message: message || f.message,
+      }));
+      setHighlight(true);
+      setTimeout(() => setHighlight(false), 1600);
+      setTimeout(() => nameRef.current?.focus({ preventScroll: true }), 700);
+    };
+    window.addEventListener("tp:enquire", onEnquire);
+    return () => window.removeEventListener("tp:enquire", onEnquire);
+  }, []);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -36,86 +63,132 @@ export default function Contact() {
 
   const handleReset = () => {
     setSent(false);
-    setForm({ name: "", phone: "", email: "", service: "", message: "" });
+    setForm(EMPTY);
   };
 
   return (
-    <section id="contact" className="contact">
-      <div className="contact__grid">
+    <section id="contact" className="contact section" aria-labelledby="contact-title">
+      <div className="container contact__grid">
         {/* Info */}
-        <div className="contact__info reveal" ref={leftRef}>
-          <div className="section-label">Contact</div>
-          <h2 className="section-title">Let's Talk</h2>
-          <p className="contact__sub">
+        <div className="contact__info">
+          <p className="eyebrow" data-reveal>
+            <span className="eyebrow__idx">06</span>Contact
+          </p>
+          <h2 id="contact-title" className="h2 contact__title" data-reveal style={{ "--d": 1 }}>
+            Let's <span className="serif">talk.</span>
+          </h2>
+          <p className="lead" data-reveal style={{ "--d": 2 }}>
             Drop by the store, call us, or send a message and we'll reach you shortly.
           </p>
 
-          <div className="contact__items">
-            {contactItems.map((item) => (
-              <div key={item.label} className="contact-item">
-                <div className="contact-item__icon">{item.icon}</div>
-                <div>
-                  <strong className="contact-item__label">{item.label}</strong>
-                  <p className="contact-item__value">{item.value}</p>
-                </div>
-              </div>
-            ))}
-          </div>
+          <dl className="contact__list" data-reveal style={{ "--d": 3 }}>
+            <div className="contact__item">
+              <dt className="mono">Store address</dt>
+              <dd>
+                <address>
+                  {BUSINESS.addressLines[0]},<br />
+                  {BUSINESS.addressLines[1]}
+                </address>
+                <a href={BUSINESS.mapsHref} target="_blank" rel="noopener noreferrer" className="contact__action link">
+                  Get directions ↗
+                </a>
+              </dd>
+            </div>
+            <div className="contact__item">
+              <dt className="mono">Phone / WhatsApp</dt>
+              <dd>
+                <a href={BUSINESS.phoneHref} className="contact__big link">
+                  {BUSINESS.phoneDisplay}
+                </a>
+                <a href={BUSINESS.whatsappHref} target="_blank" rel="noopener noreferrer" className="contact__action link">
+                  Chat on WhatsApp ↗
+                </a>
+              </dd>
+            </div>
+            <div className="contact__item">
+              <dt className="mono">Email</dt>
+              <dd>
+                <a href={`mailto:${BUSINESS.email}`} className="contact__big link">
+                  {BUSINESS.email}
+                </a>
+              </dd>
+            </div>
+            <div className="contact__item">
+              <dt className="mono">Working hours</dt>
+              <dd>
+                {BUSINESS.hoursLabel}
+                <span className="contact__status">
+                  <span className={`status-dot ${status.open ? "status-dot--open" : ""}`} aria-hidden="true" />
+                  {status.label}
+                </span>
+              </dd>
+            </div>
+          </dl>
         </div>
 
         {/* Form */}
-        <div className="contact__form-wrap reveal" ref={rightRef}>
+        <div className={`contact__panel ${highlight ? "is-highlight" : ""}`} data-reveal style={{ "--d": 2 }}>
           {sent ? (
-            <div className="contact__success">
-              <div className="contact__success-icon">✓</div>
-              <h3>Message Sent!</h3>
+            <div className="contact__success" role="status">
+              <span className="contact__success-icon" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                  <path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
+              <h3>Message sent!</h3>
               <p>We'll get back to you within the hour during business hours.</p>
-              <button className="btn-ghost" onClick={handleReset} style={{ marginTop: "1.2rem" }}>
-                Send Another
-              </button>
+              <Button as="button" variant="ghost" onClick={handleReset} icon={null}>
+                Send another
+              </Button>
             </div>
           ) : (
             <form className="contact__form" onSubmit={handleSubmit}>
-              <div className="form-row">
-                <input
-                  type="text"
-                  name="name"
-                  placeholder="Your Name"
-                  value={form.name}
-                  onChange={handleChange}
-                  required
-                />
-                <input
-                  type="tel"
-                  name="phone"
-                  placeholder="Phone Number"
-                  value={form.phone}
-                  onChange={handleChange}
-                />
+              <div className="contact__form-head">
+                <h3>Send an enquiry</h3>
+                <span className="mono">Reply within the hour*</span>
               </div>
-              <input
-                type="email"
-                name="email"
-                placeholder="Email Address"
-                value={form.email}
-                onChange={handleChange}
-              />
-              <select name="service" value={form.service} onChange={handleChange} required>
-                <option value="" disabled>Service Required</option>
-                {serviceOptions.map((o) => (
-                  <option key={o} value={o}>{o}</option>
-                ))}
-              </select>
-              <textarea
+
+              <div className="form-row">
+                <Field label="Your name" name="name" value={form.name} onChange={handleChange} required autoComplete="name" ref={nameRef} />
+                <Field label="Phone number" name="phone" type="tel" value={form.phone} onChange={handleChange} autoComplete="tel" optional />
+              </div>
+              <Field label="Email address" name="email" type="email" value={form.email} onChange={handleChange} autoComplete="email" optional />
+
+              <fieldset className="chips">
+                <legend className="chips__legend">Service required</legend>
+                <div className="chips__list">
+                  {serviceOptions.map((o, i) => (
+                    <label key={o} className="chip">
+                      <input
+                        type="radio"
+                        name="service"
+                        value={o}
+                        checked={form.service === o}
+                        onChange={handleChange}
+                        required={i === 0}
+                      />
+                      <span>{o}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+
+              <Field
+                label="Describe your issue or requirement"
                 name="message"
-                placeholder="Describe your issue or requirement..."
+                as="textarea"
+                rows={4}
                 value={form.message}
                 onChange={handleChange}
-                rows={4}
+                optional
               />
-              <button type="submit" className="btn-primary" style={{ justifyContent: "center" }}>
-                Send Message →
-              </button>
+
+              <div className="contact__submit">
+                <Button as="button" type="submit" icon={<Arrow />}>
+                  Send message
+                </Button>
+                <p className="mono contact__fine">*During business hours, {BUSINESS.hoursLabel}</p>
+              </div>
             </form>
           )}
         </div>

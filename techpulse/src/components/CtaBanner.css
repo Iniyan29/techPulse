@@ -1,34 +1,60 @@
-.cta-banner {
-  padding: 6rem 5vw;
-  text-align: center;
+.cta {
   position: relative;
+  padding-block: clamp(96px, 12vw, 176px);
   overflow: hidden;
+  border-top: 1px solid var(--line);
 }
 
-.cta-banner__glow {
+.cta::before {
+  content: "";
   position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse 55% 80% at 50% 50%, rgba(0, 229, 255, 0.05) 0%, transparent 70%);
+  left: 50%;
+  top: 50%;
+  width: 90vw;
+  height: 60vw;
+  max-height: 900px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgba(61, 232, 255, 0.08), transparent);
   pointer-events: none;
 }
 
-.cta-banner__inner {
-  position: relative;
-  z-index: 1;
+.cta__pulse {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  height: clamp(120px, 18vw, 260px);
+  transform: translateY(-50%);
+  opacity: 0.7;
+  pointer-events: none;
 }
 
-.cta-banner__inner .section-title {
-  margin-bottom: 0.8rem;
-}
+.cta__inner { position: relative; }
 
-.cta-banner__inner .section-sub {
-  margin: 0 auto 2.5rem;
-  text-align: center;
+.cta__title {
+  margin: 1.6rem 0 clamp(40px, 5vw, 72px);
+  font-size: clamp(3.4rem, 11vw, 11.5rem);
+  font-weight: 500;
+  line-height: 0.88;
+  letter-spacing: -0.06em;
 }
+.cta__title .serif { color: var(--signal); font-size: 1.05em; }
 
-.cta-banner__actions {
+.cta__row {
   display: flex;
-  gap: 1rem;
-  justify-content: center;
   flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--line-2);
+}
+
+.cta__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; }
+.cta__actions .btn + .btn { margin-left: -0.75rem; }
+.cta__message { font-weight: 500; font-size: 0.95rem; }
+
+@media (max-width: 560px) {
+  .cta__actions { width: 100%; }
+  .cta__actions .btn { flex: 1 1 100%; justify-content: space-between; margin-left: 0 !important; }
+  .cta__message { margin-top: 0.5rem; }
 }

@@ -6,17 +6,25 @@ const items = [
   "Software Licensing", "Data Recovery", "CCTV Installation", "AMC Contracts",
 ];
 
-export default function Ticker() {
-  const doubled = [...items, ...items];
+function Track({ hidden }) {
   return (
-    <div className="ticker-wrap">
-      <div className="ticker">
-        {doubled.map((item, i) => (
-          <span key={i} className="ticker__item">
-            <span className="ticker__dot">●</span>
-            {item}
-          </span>
-        ))}
+    <ul className="ticker__track" aria-hidden={hidden || undefined}>
+      {items.map((item, i) => (
+        <li key={item} className={`ticker__item ${i % 2 ? "serif" : ""}`}>
+          {item}
+          <span className="ticker__sep" aria-hidden="true" />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export default function Ticker() {
+  return (
+    <div className="ticker" role="region" aria-label="Services at a glance">
+      <div className="ticker__rail">
+        <Track />
+        <Track hidden />
       </div>
     </div>
   );
