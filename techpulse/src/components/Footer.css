@@ -71,19 +71,24 @@
 .footer__hours { color: var(--text-3); font-size: 0.88rem; }
 
 .footer__wordmark {
-  font-size: clamp(5rem, 21.5vw, 22rem);
+  font-size: 12vw; /* starting size; FitWordmark scales it to fill the width */
   font-weight: 600;
   letter-spacing: -0.07em;
   line-height: 0.74;
   text-align: center;
   white-space: nowrap;
+  overflow: hidden;
+  user-select: none;
+  margin-bottom: -0.04em;
+  padding-top: 0.1em;
+}
+.footer__wordmark > span {
+  display: inline-block;
+  padding-right: 0.07em; /* compensate negative tracking on the last letter */
   color: transparent;
   background: linear-gradient(180deg, rgba(237, 235, 230, 0.16), rgba(237, 235, 230, 0.02) 85%);
   -webkit-background-clip: text;
   background-clip: text;
-  user-select: none;
-  margin-bottom: -0.04em;
-  padding-top: 0.1em;
 }
 .footer__wordmark .serif { font-weight: 400; letter-spacing: -0.04em; }
 

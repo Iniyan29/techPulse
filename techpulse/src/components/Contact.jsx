@@ -1,5 +1,5 @@
 import { forwardRef, useEffect, useRef, useState } from "react";
-import { BUSINESS, getOpenStatus } from "../lib/business";
+import { BUSINESS, getOpenStatus, whatsappLink } from "../lib/business";
 import { Arrow, Button } from "./ui";
 import "./Contact.css";
 
@@ -31,6 +31,7 @@ const Field = forwardRef(function Field({ label, name, as: Tag = "input", option
 
 export default function Contact() {
   const [sent, setSent] = useState(false);
+  const [waUrl, setWaUrl] = useState("");
   const [form, setForm] = useState(EMPTY);
   const [highlight, setHighlight] = useState(false);
   const nameRef = useRef(null);
@@ -56,8 +57,24 @@ export default function Contact() {
     return () => window.removeEventListener("tp:enquire", onEnquire);
   }, []);
 
+  // Hand the enquiry to WhatsApp, pre-typed and addressed to the store
   const handleSubmit = (e) => {
     e.preventDefault();
+    const details = [
+      `*Name:* ${form.name.trim()}`,
+      form.phone.trim() && `*Phone:* ${form.phone.trim()}`,
+      form.email.trim() && `*Email:* ${form.email.trim()}`,
+      `*Service:* ${form.service}`,
+      form.message.trim() && `*Details:* ${form.message.trim()}`,
+    ].filter(Boolean);
+    const url = whatsappLink(["Hi TechPulse, I'd like to make an enquiry.", "", ...details].join("\n"));
+
+    setWaUrl(url);
+    // ("noopener" in the features string would make window.open always return null,
+    // so detach the opener manually instead.)
+    const win = window.open(url, "_blank");
+    if (win) win.opener = null;
+    else window.location.href = url; // popup blocked → open in this tab
     setSent(true);
   };
 
@@ -135,11 +152,19 @@ export default function Contact() {
                   <path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </span>
-              <h3>Message sent!</h3>
-              <p>We'll get back to you within the hour during business hours.</p>
-              <Button as="button" variant="ghost" onClick={handleReset} icon={null}>
-                Send another
-              </Button>
+              <h3>Almost done!</h3>
+              <p>
+                Your message is ready in WhatsApp — just press <strong>send</strong> there and we'll reply during
+                business hours.
+              </p>
+              <div className="contact__success-actions">
+                <Button href={waUrl} target="_blank" rel="noopener noreferrer">
+                  Open WhatsApp again
+                </Button>
+                <Button as="button" variant="ghost" onClick={handleReset} icon={null}>
+                  Start over
+                </Button>
+              </div>
             </div>
           ) : (
             <form className="contact__form" onSubmit={handleSubmit}>
@@ -185,7 +210,7 @@ export default function Contact() {
 
               <div className="contact__submit">
                 <Button as="button" type="submit" icon={<Arrow />}>
-                  Send message
+                  Send via WhatsApp
                 </Button>
                 <p className="mono contact__fine">*During business hours, {BUSINESS.hoursLabel}</p>
               </div>

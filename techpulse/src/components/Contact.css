@@ -190,3 +190,6 @@ textarea.field__input { min-height: 7.5rem; line-height: 1.5; }
   .contact__panel { margin-inline: calc(var(--gutter) * -0.5); }
   .contact__submit .btn { width: 100%; justify-content: space-between; }
 }
+
+.contact__success-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.contact__success strong { color: var(--text); font-weight: 500; }

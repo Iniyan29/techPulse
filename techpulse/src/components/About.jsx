@@ -2,7 +2,7 @@ import { useScrollProgress } from "../hooks/useReveal";
 import "./About.css";
 
 const statement =
-  "TechPulse is Gummidipundi's neighbourhood tech workshop. We sell, service and support the machines that keep homes and businesses running — with certified technicians, genuine parts, and honest quotes you approve before we lift a screwdriver.";
+  "Elsahdaai-Tech is Gummidipundi's neighbourhood tech workshop. We sell, service and support the machines that keep homes and businesses running — with certified technicians, genuine parts, and honest quotes you approve before we lift a screwdriver.";
 
 // Words rendered in the serif voice for emphasis
 const emphasis = new Set(["neighbourhood", "genuine", "honest"]);

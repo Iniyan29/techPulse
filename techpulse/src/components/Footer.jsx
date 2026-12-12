@@ -1,6 +1,34 @@
+import { useEffect, useRef } from "react";
 import { BUSINESS } from "../lib/business";
 import { PulseMark } from "./ui";
 import "./Footer.css";
+
+/** Giant footer wordmark that scales itself to fill the width, whatever the name length. */
+function FitWordmark({ children }) {
+  const boxRef = useRef(null);
+  const textRef = useRef(null);
+
+  useEffect(() => {
+    const box = boxRef.current;
+    const text = textRef.current;
+    const fit = () => {
+      const current = parseFloat(getComputedStyle(box).fontSize);
+      const ratio = box.clientWidth / text.offsetWidth;
+      if (ratio > 0 && Number.isFinite(ratio)) box.style.fontSize = `${current * ratio * 0.96}px`;
+    };
+    fit();
+    document.fonts?.ready.then(fit); // re-measure once the web fonts have loaded
+    const ro = new ResizeObserver(fit);
+    ro.observe(box);
+    return () => ro.disconnect();
+  }, []);
+
+  return (
+    <div className="footer__wordmark" ref={boxRef} aria-hidden="true">
+      <span ref={textRef}>{children}</span>
+    </div>
+  );
+}
 
 const footerLinks = [
   { href: "#about", label: "About" },
@@ -29,7 +57,7 @@ export default function Footer() {
         <div className="footer__cols">
           <div className="footer__brand">
             <a href="#top" className="footer__logo">
-              <PulseMark size={18} /> TechPulse
+              <PulseMark size={18} /> Elshadaai-Tech
             </a>
             <p>Software & hardware solutions — sales, service and support under one roof.</p>
           </div>
@@ -83,12 +111,13 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="footer__wordmark" aria-hidden="true">
-        Tech<span className="serif">Pulse</span>
-      </div>
+      <FitWordmark>
+        Elshadaai<span className="serif">Tech</span>
+      </FitWordmark>
+      
 
       <div className="container footer__bottom mono">
-        <p>© {new Date().getFullYear()} TechPulse. All rights reserved.</p>
+        <p>© {new Date().getFullYear()} Elshadaai-Tech. All rights reserved.</p>
         <p>Gummidipundi, Tamil Nadu</p>
         <a href="#top" className="link">
           Back to top ↑

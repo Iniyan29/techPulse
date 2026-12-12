@@ -20,8 +20,8 @@ const metrics = [
 ];
 
 const stats = [
-  { to: 1000, format: (n) => n.toLocaleString("en-IN") + "+", label: "Happy clients" },
-  { to: 5, format: (n) => `${n} yrs`, label: "Experience" },
+  { to: 100, format: (n) => n.toLocaleString("en-IN") + "+", label: "Happy clients" },
+  { to: 3, format: (n) => `${n} yrs`, label: "Experience" },
   { to: 24, format: (n) => `${n} hr`, label: "Turnaround" },
   { to: 90, format: (n) => `${n}-day`, label: "Warranty on all work" },
 ];

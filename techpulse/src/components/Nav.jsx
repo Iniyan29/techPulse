@@ -96,7 +96,7 @@ export default function Nav({ activeSection }) {
           <span className="nav__logo-mark">
             <PulseMark size={20} />
           </span>
-          TechPulse
+          Elshadaai-Tech
         </a>
 
         <nav className="nav__links" aria-label="Primary">

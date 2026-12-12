@@ -1,18 +1,21 @@
 export const BUSINESS = {
   name: "TechPulse",
-  phoneDisplay: "+91 97901 67110",
-  phoneHref: "tel:+919790167110",
-  whatsappHref: "https://wa.me/919790167110",
-  email: "support@techpulse.in",
+  phoneDisplay: "+91 78670 70803",
+  phoneHref: "tel:+917867070803",
+  whatsappHref: "https://wa.me/917867070803",
+  email: "elshadaaitech@gmail.com",
   addressLines: ["118/A, Balakrishnapuram Main Road", "Gummidipundi, Tamil Nadu 601201"],
   mapsHref:
     "https://www.google.com/maps/search/?api=1&query=" +
     encodeURIComponent("118/A Balakrishnapuram Main Road, Gummidipundi, Tamil Nadu 601201"),
-  hoursLabel: "Mon–Sat · 9:00 AM – 7:30 PM",
+  hoursLabel: "Mon–Sat · 9:00 AM – 6:00 PM",
 };
 
+/** WhatsApp chat link with a pre-typed message. */
+export const whatsappLink = (text) => `${BUSINESS.whatsappHref}?text=${encodeURIComponent(text)}`;
+
 const OPEN_MIN = 9 * 60;
-const CLOSE_MIN = 19 * 60 + 30;
+const CLOSE_MIN = 18 * 60;
 
 /** Store hours are in IST (UTC+5:30), regardless of the visitor's timezone. */
 export function getOpenStatus(now = new Date()) {
@@ -22,7 +25,7 @@ export function getOpenStatus(now = new Date()) {
   const workday = day !== 0;
 
   if (workday && mins >= OPEN_MIN && mins < CLOSE_MIN) {
-    return { open: true, label: "Open now · until 7:30 PM" };
+    return { open: true, label: "Open now · until 6:00 PM" };
   }
   if (workday && mins < OPEN_MIN) return { open: false, label: "Closed · opens 9:00 AM" };
   if (day === 6 || day === 0) return { open: false, label: "Closed · opens Mon 9:00 AM" };
