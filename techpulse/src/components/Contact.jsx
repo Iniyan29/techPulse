@@ -67,7 +67,7 @@ export default function Contact() {
       `*Service:* ${form.service}`,
       form.message.trim() && `*Details:* ${form.message.trim()}`,
     ].filter(Boolean);
-    const url = whatsappLink(["Hi TechPulse, I'd like to make an enquiry.", "", ...details].join("\n"));
+    const url = whatsappLink(["Hi Elshadaai-Tech, I'd like to make an enquiry.", "", ...details].join("\n"));
 
     setWaUrl(url);
     // ("noopener" in the features string would make window.open always return null,
