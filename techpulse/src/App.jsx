@@ -10,6 +10,7 @@ import Testimonials from "./components/Testimonials";
 import CtaBanner from "./components/CtaBanner";
 import Contact from "./components/Contact";
 import Footer from "./components/Footer";
+import Snow from "./components/Snow";
 import { useRevealObserver } from "./hooks/useReveal";
 import "./styles/globals.css";
 
@@ -38,6 +39,7 @@ export default function App() {
       <a href="#main" className="skip-link">
         Skip to content
       </a>
+      <Snow />
       <Nav activeSection={activeSection} />
       <main id="main">
         <Hero />
